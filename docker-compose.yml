@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  eureka:
+    build: ./service-discovery
+    container_name: eureka
+    ports:
+      - "8761:8761"
+    environment:
+      SPRING_SECURITY_USER_NAME: adminFreemo
+      SPRING_SECURITY_USER_PASSWORD: adminFreemo2025+
+    networks:
+      - freemo-net
+
+  gateway:
+    build: ./service-gateway
+    container_name: gateway
+    depends_on:
+      - eureka
+    ports:
+      - "8084:8084"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: "http://adminFreemo:adminFreemo2025+@eureka:8761/eureka/"
+      SPRING_APPLICATION_NAME: gateway-service
+    networks:
+      - freemo-net
+
+networks:
+  freemo-net:
+    driver: bridge
